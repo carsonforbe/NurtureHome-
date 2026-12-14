@@ -113,9 +113,10 @@ root `frontend/`). Public traffic enters on one domain.
 | Path | Goes to |
 | --- | --- |
 | `/api/...` | `backend` |
-| `/admin/...` | `backend` |
-| `/static/...` | `backend` |
 | everything else | `frontend` |
+
+The Django admin is not exposed by this project. Deploy it separately, for example on the
+container stack below, and keep it off the public Vercel domain.
 
 The single-page app calls the API with relative `/api/v1` paths, so it uses the same origin. No
 service binding is declared: the browser reaches the API through the public route, and the API
@@ -149,8 +150,8 @@ Limits to know before go-live:
   service.
 - Uploaded nurse documents are written to local `media/`. The function disk is temporary, so use
   an object store before you rely on those files.
-- The Django admin needs its static files. Add WhiteNoise or an object store, or keep `/admin/`
-  closed.
+- The Django admin is not routed here. It needs its static files, so run it on a host that can
+  serve them.
 
 `vercel dev` runs both services locally. Use `DJANGO_SETTINGS_MODULE=config.settings.dev` there.
 
