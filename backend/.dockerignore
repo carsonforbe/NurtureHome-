@@ -1,0 +1,12 @@
+.venv
+.pgdata
+.env
+.env.*
+!.env.example
+media
+staticfiles
+__pycache__
+**/__pycache__
+.pytest_cache
+*.pyc
+docs

@@ -1,0 +1,31 @@
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.log
+backend/.pgdata/
+backend/media/
+backend/staticfiles/
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+*.local
+
+# Verification artefacts
+screenshots/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# JSON logs and the shipper checkpoint
+backend/logs/

@@ -1,0 +1,3 @@
+# Optional: user-space PostgreSQL for environments where Docker is unavailable.
+# Not needed for CI or container deployments.
+pgserver==0.1.4

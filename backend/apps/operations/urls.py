@@ -1,0 +1,138 @@
+from django.urls import path
+
+from .views import (
+    AccountStatusView,
+    AssignAppointmentView,
+    BusinessCancelAppointmentView,
+    ComplaintListCreateView,
+    GatewayReconcileAllView,
+    GatewayTransactionListView,
+    GatewayTransactionReconcileView,
+    GatewayTransactionRefundView,
+    ComplaintStatusView,
+    CredentialQueueView,
+    CredentialReviewView,
+    OperationsDocumentDownloadView,
+    CustomerDetailView,
+    CustomerListView,
+    NurseDetailView,
+    NurseVerificationView,
+    OperationsAppointmentListView,
+    OperationsNurseListView,
+    PaymentListCreateView,
+    PaymentRefundView,
+    ReportsSummaryView,
+    RescheduleAppointmentView,
+    ServiceAreaDetailView,
+    ServiceAreaListCreateView,
+    ServiceDetailView,
+    ServiceListCreateView,
+)
+
+urlpatterns = [
+    path("appointments", OperationsAppointmentListView.as_view(), name="operations-appointments"),
+    path(
+        "appointments/<str:reference>/assign",
+        AssignAppointmentView.as_view(),
+        name="operations-assign",
+    ),
+    path(
+        "appointments/<str:reference>/cancel",
+        BusinessCancelAppointmentView.as_view(),
+        name="operations-cancel",
+    ),
+    path(
+        "appointments/<str:reference>/reschedule",
+        RescheduleAppointmentView.as_view(),
+        name="operations-reschedule",
+    ),
+    path("nurses", OperationsNurseListView.as_view(), name="operations-nurses"),
+    path("nurses/<uuid:profile_id>", NurseDetailView.as_view(), name="operations-nurse-detail"),
+    path(
+        "nurses/<uuid:profile_id>/verification",
+        NurseVerificationView.as_view(),
+        name="operations-nurse-verification",
+    ),
+    path("credentials", CredentialQueueView.as_view(), name="operations-credentials"),
+    path(
+        "documents/<uuid:document_id>/download",
+        OperationsDocumentDownloadView.as_view(),
+        name="operations-document-download",
+    ),
+    path(
+        "credentials/<uuid:credential_id>/review",
+        CredentialReviewView.as_view(),
+        name="operations-credential-review",
+    ),
+    path("customers", CustomerListView.as_view(), name="operations-customers"),
+    path(
+        "customers/<uuid:user_id>",
+        CustomerDetailView.as_view(),
+        name="operations-customer-detail",
+    ),
+    path(
+        "customers/<uuid:user_id>/suspend",
+        AccountStatusView.as_view(),
+        name="operations-customer-suspend",
+    ),
+    path(
+        "customers/<uuid:user_id>/restore",
+        AccountStatusView.as_view(),
+        name="operations-customer-restore",
+    ),
+    path(
+        "nurses/<uuid:user_id>/suspend",
+        AccountStatusView.as_view(),
+        name="operations-nurse-suspend",
+    ),
+    path(
+        "nurses/<uuid:user_id>/restore",
+        AccountStatusView.as_view(),
+        name="operations-nurse-restore",
+    ),
+    path("services", ServiceListCreateView.as_view(), name="operations-services"),
+    path(
+        "services/<uuid:service_id>",
+        ServiceDetailView.as_view(),
+        name="operations-service-detail",
+    ),
+    path("areas", ServiceAreaListCreateView.as_view(), name="operations-areas"),
+    path(
+        "areas/<uuid:area_id>",
+        ServiceAreaDetailView.as_view(),
+        name="operations-area-detail",
+    ),
+    path("complaints", ComplaintListCreateView.as_view(), name="operations-complaints"),
+    path(
+        "complaints/<uuid:complaint_id>/status",
+        ComplaintStatusView.as_view(),
+        name="operations-complaint-status",
+    ),
+    path("payments", PaymentListCreateView.as_view(), name="operations-payments"),
+    path(
+        "payments/transactions",
+        GatewayTransactionListView.as_view(),
+        name="operations-gateway-transactions",
+    ),
+    path(
+        "payments/transactions/reconcile",
+        GatewayReconcileAllView.as_view(),
+        name="operations-gateway-reconcile-all",
+    ),
+    path(
+        "payments/transactions/<uuid:transaction_id>/reconcile",
+        GatewayTransactionReconcileView.as_view(),
+        name="operations-gateway-reconcile",
+    ),
+    path(
+        "payments/transactions/<uuid:transaction_id>/refund",
+        GatewayTransactionRefundView.as_view(),
+        name="operations-gateway-refund",
+    ),
+    path(
+        "payments/<uuid:payment_id>/refund",
+        PaymentRefundView.as_view(),
+        name="operations-payment-refund",
+    ),
+    path("reports/summary", ReportsSummaryView.as_view(), name="operations-reports-summary"),
+]

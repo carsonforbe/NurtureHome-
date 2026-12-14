@@ -1,0 +1,6117 @@
+openapi: 3.0.3
+info:
+  title: Nurture Homecare API
+  version: 1.0.0
+  description: Nurse-led home care platform API. Nairobi, Kenya.
+paths:
+  /api/v1/audit/events:
+    get:
+      operationId: audit_events_list
+      description: 'Read-only audit trail for administrators. Filters: action, actor_email.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditEventList'
+          description: ''
+  /api/v1/auth/email/resend:
+    post:
+      operationId: auth_email_resend_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/email/verify:
+    post:
+      operationId: auth_email_verify_create
+      description: Confirm an email address with the single-use link token.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailVerifyRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/login:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+          description: ''
+  /api/v1/auth/logout:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/logout-all:
+    post:
+      operationId: auth_logout_all_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/mfa/activate:
+    post:
+      operationId: auth_mfa_activate_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MFAActivateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MFAActivateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MFAActivateRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAActivate'
+          description: ''
+  /api/v1/auth/mfa/disable:
+    post:
+      operationId: auth_mfa_disable_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MFADisableRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MFADisableRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MFADisableRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFADisable'
+          description: ''
+  /api/v1/auth/mfa/recovery-codes:
+    post:
+      operationId: auth_mfa_recovery_codes_create
+      description: Replace all recovery codes after re-checking the password and a
+        current factor.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MFARecoveryRotateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MFARecoveryRotateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MFARecoveryRotateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFARecoveryRotate'
+          description: ''
+  /api/v1/auth/mfa/setup:
+    post:
+      operationId: auth_mfa_setup_create
+      description: |-
+        Start TOTP enrolment. A patient uses their access token; staff use the
+        short-lived setup token returned at sign-in.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/mfa/verify:
+    post:
+      operationId: auth_mfa_verify_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MFAVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MFAVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MFAVerifyRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAVerify'
+          description: ''
+  /api/v1/auth/password/change:
+    post:
+      operationId: auth_password_change_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/password/reset/confirm:
+    post:
+      operationId: auth_password_reset_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/password/reset/request:
+    post:
+      operationId: auth_password_reset_request_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetRequest'
+          description: ''
+  /api/v1/auth/refresh:
+    post:
+      operationId: auth_refresh_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/register:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/auth/sessions:
+    get:
+      operationId: auth_sessions_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSession'
+          description: ''
+  /api/v1/auth/sessions/{session_id}/revoke:
+    post:
+      operationId: auth_sessions_revoke_create
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bookings/:
+    get:
+      operationId: bookings_retrieve
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentCreate'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentCreate'
+          description: ''
+  /api/v1/bookings/{reference}:
+    get:
+      operationId: bookings_retrieve_2
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+          description: ''
+  /api/v1/bookings/{reference}/cancel:
+    post:
+      operationId: bookings_cancel_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelAppointment'
+          description: ''
+  /api/v1/bookings/availability:
+    get:
+      operationId: bookings_availability_retrieve
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityQuery'
+          description: ''
+  /api/v1/catalogue/service-areas:
+    get:
+      operationId: catalogue_service_areas_list
+      description: Public list of covered Nairobi areas. Exact addresses are checked
+        at booking.
+      tags:
+      - catalogue
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceArea'
+          description: ''
+  /api/v1/catalogue/services:
+    get:
+      operationId: catalogue_services_list
+      description: Publicly readable catalogue. Inactive services are never exposed.
+      tags:
+      - catalogue
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+          description: ''
+  /api/v1/catalogue/services/{slug}:
+    get:
+      operationId: catalogue_services_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalogue
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+  /api/v1/health:
+    get:
+      operationId: health_retrieve
+      description: Liveness and dependency checks for load balancers and monitoring.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/messaging/deliveries:
+    get:
+      operationId: messaging_deliveries_retrieve
+      description: Administrator view of every email and SMS attempt.
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboundMessage'
+          description: ''
+  /api/v1/messaging/deliveries/{message_id}/retry:
+    post:
+      operationId: messaging_deliveries_retry_create
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboundMessage'
+          description: ''
+  /api/v1/messaging/reminders/run:
+    post:
+      operationId: messaging_reminders_run_create
+      description: Queue reminders for upcoming visits now, instead of waiting for
+        the scheduled task.
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboundMessage'
+          description: ''
+  /api/v1/messaging/templates:
+    get:
+      operationId: messaging_templates_retrieve
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+  /api/v1/messaging/templates/{template_id}:
+    get:
+      operationId: messaging_templates_retrieve_2
+      parameters:
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+    patch:
+      operationId: messaging_templates_partial_update
+      parameters:
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_retrieve
+      description: The newest notifications for the signed-in account, with an unread
+        total.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      operationId: notifications_read_create
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/preferences:
+    get:
+      operationId: notifications_preferences_retrieve
+      description: Read or change the email, SMS and reminder choices for the signed-in
+        account.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+    put:
+      operationId: notifications_preferences_update
+      description: Read or change the email, SMS and reminder choices for the signed-in
+        account.
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferenceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+    patch:
+      operationId: notifications_preferences_partial_update
+      description: Read or change the email, SMS and reminder choices for the signed-in
+        account.
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/unread-count:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/nurse/visits:
+    get:
+      operationId: nurse_visits_retrieve
+      tags:
+      - nurse
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitDetail'
+          description: ''
+  /api/v1/nurse/visits/{reference}:
+    get:
+      operationId: nurse_visits_retrieve_2
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitDetail'
+          description: ''
+  /api/v1/nurse/visits/{reference}/consent:
+    get:
+      operationId: nurse_visits_consent_retrieve
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitConsentInput'
+          description: ''
+    post:
+      operationId: nurse_visits_consent_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitConsentInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VisitConsentInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VisitConsentInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitConsentInput'
+          description: ''
+  /api/v1/nurse/visits/{reference}/notes:
+    patch:
+      operationId: nurse_visits_notes_partial_update
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitUpdate'
+          description: ''
+  /api/v1/nurse/visits/{reference}/observations:
+    get:
+      operationId: nurse_visits_observations_retrieve
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationBatch'
+          description: ''
+    post:
+      operationId: nurse_visits_observations_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservationBatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ObservationBatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ObservationBatchRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationBatch'
+          description: ''
+  /api/v1/nurse/visits/{reference}/status:
+    post:
+      operationId: nurse_visits_status_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - nurse
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitStatusUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VisitStatusUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VisitStatusUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitStatusUpdate'
+          description: ''
+  /api/v1/nurses/availability:
+    get:
+      operationId: nurses_availability_retrieve
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityUpdate'
+          description: ''
+    put:
+      operationId: nurses_availability_update
+      tags:
+      - nurses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityUpdate'
+          description: ''
+  /api/v1/nurses/credentials:
+    get:
+      operationId: nurses_credentials_retrieve
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseCredential'
+          description: ''
+    post:
+      operationId: nurses_credentials_create
+      tags:
+      - nurses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NurseCredentialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NurseCredentialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NurseCredentialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseCredential'
+          description: ''
+  /api/v1/nurses/credentials/{credential_id}:
+    get:
+      operationId: nurses_credentials_retrieve_2
+      parameters:
+      - in: path
+        name: credential_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseCredential'
+          description: ''
+    patch:
+      operationId: nurses_credentials_partial_update
+      parameters:
+      - in: path
+        name: credential_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseCredentialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseCredentialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseCredentialRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseCredential'
+          description: ''
+    delete:
+      operationId: nurses_credentials_destroy
+      parameters:
+      - in: path
+        name: credential_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/nurses/documents:
+    get:
+      operationId: nurses_documents_retrieve
+      description: Encrypted credential files for the signed-in nurse.
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseDocument'
+          description: ''
+    post:
+      operationId: nurses_documents_create
+      description: Encrypted credential files for the signed-in nurse.
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseDocument'
+          description: ''
+  /api/v1/nurses/documents/{document_id}:
+    delete:
+      operationId: nurses_documents_destroy
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/nurses/documents/{document_id}/download:
+    get:
+      operationId: nurses_documents_download_retrieve
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/nurses/profile:
+    get:
+      operationId: nurses_profile_retrieve
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseProfile'
+          description: ''
+    patch:
+      operationId: nurses_profile_partial_update
+      tags:
+      - nurses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNurseProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseProfile'
+          description: ''
+  /api/v1/nurses/schedule:
+    get:
+      operationId: nurses_schedule_retrieve
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseScheduleResponse'
+          description: ''
+  /api/v1/nurses/time-off:
+    get:
+      operationId: nurses_time_off_retrieve
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseTimeOff'
+          description: ''
+    post:
+      operationId: nurses_time_off_create
+      tags:
+      - nurses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NurseTimeOffRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NurseTimeOffRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NurseTimeOffRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseTimeOff'
+          description: ''
+  /api/v1/nurses/time-off/{time_off_id}:
+    delete:
+      operationId: nurses_time_off_destroy
+      parameters:
+      - in: path
+        name: time_off_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - nurses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/appointments:
+    get:
+      operationId: operations_appointments_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationsAppointment'
+          description: ''
+  /api/v1/operations/appointments/{reference}/assign:
+    post:
+      operationId: operations_appointments_assign_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignAppointmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignAppointmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignAppointmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignAppointment'
+          description: ''
+  /api/v1/operations/appointments/{reference}/cancel:
+    post:
+      operationId: operations_appointments_cancel_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelByBusinessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelByBusinessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelByBusinessRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelByBusiness'
+          description: ''
+  /api/v1/operations/appointments/{reference}/reschedule:
+    post:
+      operationId: operations_appointments_reschedule_create
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleAppointmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RescheduleAppointmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RescheduleAppointmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RescheduleAppointment'
+          description: ''
+  /api/v1/operations/areas:
+    get:
+      operationId: operations_areas_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceArea'
+          description: ''
+    post:
+      operationId: operations_areas_create
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminServiceAreaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminServiceAreaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminServiceAreaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceArea'
+          description: ''
+  /api/v1/operations/areas/{area_id}:
+    patch:
+      operationId: operations_areas_partial_update
+      parameters:
+      - in: path
+        name: area_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceAreaRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceAreaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceAreaRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceArea'
+          description: ''
+  /api/v1/operations/complaints:
+    get:
+      operationId: operations_complaints_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+    post:
+      operationId: operations_complaints_create
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/operations/complaints/{complaint_id}/status:
+    post:
+      operationId: operations_complaints_status_create
+      parameters:
+      - in: path
+        name: complaint_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintStatusRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintStatus'
+          description: ''
+  /api/v1/operations/credentials:
+    get:
+      operationId: operations_credentials_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseCredentialAdmin'
+          description: ''
+  /api/v1/operations/credentials/{credential_id}/review:
+    post:
+      operationId: operations_credentials_review_create
+      parameters:
+      - in: path
+        name: credential_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CredentialReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CredentialReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialReview'
+          description: ''
+  /api/v1/operations/customers:
+    get:
+      operationId: operations_customers_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/operations/customers/{user_id}:
+    get:
+      operationId: operations_customers_retrieve_2
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/operations/customers/{user_id}/restore:
+    post:
+      operationId: operations_customers_restore_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+          description: ''
+    delete:
+      operationId: operations_customers_restore_destroy
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/customers/{user_id}/suspend:
+    post:
+      operationId: operations_customers_suspend_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+          description: ''
+    delete:
+      operationId: operations_customers_suspend_destroy
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/documents/{document_id}/download:
+    get:
+      operationId: operations_documents_download_retrieve
+      description: Administrators read an encrypted credential document through the
+        API, never a path.
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/operations/nurses:
+    get:
+      operationId: operations_nurses_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationsNurse'
+          description: ''
+  /api/v1/operations/nurses/{profile_id}:
+    get:
+      operationId: operations_nurses_retrieve_2
+      parameters:
+      - in: path
+        name: profile_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseProfileAdminDetail'
+          description: ''
+  /api/v1/operations/nurses/{profile_id}/verification:
+    post:
+      operationId: operations_nurses_verification_create
+      parameters:
+      - in: path
+        name: profile_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NurseVerificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NurseVerificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NurseVerificationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NurseVerification'
+          description: ''
+    delete:
+      operationId: operations_nurses_verification_destroy
+      parameters:
+      - in: path
+        name: profile_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/nurses/{user_id}/restore:
+    post:
+      operationId: operations_nurses_restore_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+          description: ''
+    delete:
+      operationId: operations_nurses_restore_destroy
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/nurses/{user_id}/suspend:
+    post:
+      operationId: operations_nurses_suspend_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+          description: ''
+    delete:
+      operationId: operations_nurses_suspend_destroy
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/operations/payments:
+    get:
+      operationId: operations_payments_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+    post:
+      operationId: operations_payments_create
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/operations/payments/{payment_id}/refund:
+    post:
+      operationId: operations_payments_refund_create
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+          description: ''
+  /api/v1/operations/payments/transactions:
+    get:
+      operationId: operations_payments_transactions_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/operations/payments/transactions/{transaction_id}/reconcile:
+    post:
+      operationId: operations_payments_transactions_reconcile_create_2
+      parameters:
+      - in: path
+        name: transaction_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/operations/payments/transactions/{transaction_id}/refund:
+    post:
+      operationId: operations_payments_transactions_refund_create
+      parameters:
+      - in: path
+        name: transaction_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundTransactionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundTransactionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundTransactionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundTransaction'
+          description: ''
+  /api/v1/operations/payments/transactions/reconcile:
+    post:
+      operationId: operations_payments_transactions_reconcile_create
+      description: Re-check recent unfinished checkouts against PesaCore.
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/operations/reports/summary:
+    get:
+      operationId: operations_reports_summary_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reports'
+          description: ''
+  /api/v1/operations/services:
+    get:
+      operationId: operations_services_retrieve
+      tags:
+      - operations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+    post:
+      operationId: operations_services_create
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminServiceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+  /api/v1/operations/services/{service_id}:
+    patch:
+      operationId: operations_services_partial_update
+      parameters:
+      - in: path
+        name: service_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+  /api/v1/patients/profile:
+    get:
+      operationId: patients_profile_retrieve
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientProfile'
+          description: ''
+    patch:
+      operationId: patients_profile_partial_update
+      tags:
+      - patients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPatientProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPatientProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPatientProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientProfile'
+          description: ''
+  /api/v1/patients/recipients:
+    get:
+      operationId: patients_recipients_retrieve
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareRecipient'
+          description: ''
+    post:
+      operationId: patients_recipients_create
+      tags:
+      - patients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CareRecipientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CareRecipientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CareRecipientRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareRecipient'
+          description: ''
+  /api/v1/patients/recipients/{recipient_id}:
+    get:
+      operationId: patients_recipients_retrieve_2
+      parameters:
+      - in: path
+        name: recipient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareRecipient'
+          description: ''
+    patch:
+      operationId: patients_recipients_partial_update
+      parameters:
+      - in: path
+        name: recipient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - patients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCareRecipientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCareRecipientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCareRecipientRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareRecipient'
+          description: ''
+    delete:
+      operationId: patients_recipients_destroy
+      parameters:
+      - in: path
+        name: recipient_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - patients
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/payments/:
+    get:
+      operationId: payments_retrieve
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/payments/{reference}:
+    get:
+      operationId: payments_retrieve_2
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/payments/{reference}/verify:
+    post:
+      operationId: payments_verify_create
+      description: Ask PesaCore for the truth about this payment, then store it.
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/payments/initialize:
+    post:
+      operationId: payments_initialize_create
+      description: Start an M-Pesa prompt for the signed-in patient's own appointment.
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitializePaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InitializePaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InitializePaymentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitializePayment'
+          description: ''
+  /api/v1/payments/webhook/pesacore:
+    post:
+      operationId: payments_webhook_pesacore_create
+      description: Receives PesaCore events. The HMAC signature is the only credential.
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayTransaction'
+          description: ''
+  /api/v1/privacy/export:
+    get:
+      operationId: privacy_export_retrieve
+      description: Download a machine-readable copy of the signed-in account's data.
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSubjectRequest'
+          description: ''
+  /api/v1/privacy/operations/requests:
+    get:
+      operationId: privacy_operations_requests_retrieve
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSubjectRequest'
+          description: ''
+  /api/v1/privacy/operations/requests/{request_id}/answer:
+    post:
+      operationId: privacy_operations_requests_answer_create
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSubjectRequest'
+          description: ''
+  /api/v1/privacy/requests:
+    get:
+      operationId: privacy_requests_retrieve
+      description: A signed-in person asks for a copy, a correction or an erasure.
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSubjectRequest'
+          description: ''
+    post:
+      operationId: privacy_requests_create
+      description: A signed-in person asks for a copy, a correction or an erasure.
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSubjectRequest'
+          description: ''
+components:
+  schemas:
+    AccountStatus:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+    AccountStatusRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+    AdminService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          $ref: '#/components/schemas/CategoryC37Enum'
+        category_label:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          maxLength: 220
+        description:
+          type: string
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        price_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        preparation:
+          type: string
+          description: What the patient should prepare.
+        clinical_scope:
+          type: string
+          description: Scope notes visible to administrators and nurses.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        booking_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_count
+      - category
+      - category_label
+      - description
+      - id
+      - name
+      - price_kes
+      - slug
+      - summary
+      - updated_at
+    AdminServiceArea:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        sub_county:
+          type: string
+          maxLength: 80
+        delivery_fee_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Coverage radius around the centre. Zero means address-only
+            checks.
+        has_coverage_zone:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 200
+        booking_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_count
+      - has_coverage_zone
+      - id
+      - name
+      - updated_at
+    AdminServiceAreaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        sub_county:
+          type: string
+          maxLength: 80
+        delivery_fee_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Coverage radius around the centre. Zero means address-only
+            checks.
+        is_active:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 200
+      required:
+      - name
+    AdminServiceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryC37Enum'
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 220
+        description:
+          type: string
+          minLength: 1
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        price_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        preparation:
+          type: string
+          description: What the patient should prepare.
+        clinical_scope:
+          type: string
+          description: Scope notes visible to administrators and nurses.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - category
+      - description
+      - name
+      - price_kes
+      - summary
+    Appointment:
+      type: object
+      properties:
+        reference:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusA99Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        service:
+          allOf:
+          - $ref: '#/components/schemas/Service'
+          readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+        duration_minutes:
+          type: integer
+          readOnly: true
+        area:
+          allOf:
+          - $ref: '#/components/schemas/ServiceArea'
+          readOnly: true
+        area_name:
+          type: string
+          readOnly: true
+        address_line1:
+          type: string
+          readOnly: true
+        address_line2:
+          type: string
+          readOnly: true
+        address_instructions:
+          type: string
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+        navigation_url:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        scheduled_date:
+          type: string
+          format: date
+          readOnly: true
+        time_window:
+          allOf:
+          - $ref: '#/components/schemas/TimeWindowEnum'
+          readOnly: true
+        time_window_label:
+          type: string
+          readOnly: true
+        price_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_fee_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        total_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        patient_notes:
+          type: string
+          readOnly: true
+        recipient:
+          allOf:
+          - $ref: '#/components/schemas/CareRecipient'
+          readOnly: true
+        nurse_name:
+          type: string
+          nullable: true
+          readOnly: true
+        visit_status:
+          type: string
+          nullable: true
+          readOnly: true
+        visit_status_label:
+          type: string
+          nullable: true
+          readOnly: true
+        consent_confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cancellation_reason:
+          type: string
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_instructions
+      - address_line1
+      - address_line2
+      - area
+      - area_name
+      - cancellation_reason
+      - cancelled_at
+      - consent_confirmed_at
+      - contact_phone
+      - created_at
+      - delivery_fee_kes
+      - duration_minutes
+      - latitude
+      - longitude
+      - navigation_url
+      - nurse_name
+      - patient_notes
+      - price_kes
+      - recipient
+      - reference
+      - scheduled_date
+      - service
+      - service_name
+      - status
+      - status_label
+      - time_window
+      - time_window_label
+      - total_kes
+      - visit_status
+      - visit_status_label
+    AppointmentCreate:
+      type: object
+      properties:
+        service:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        recipient_id:
+          type: string
+          format: uuid
+        area_id:
+          type: string
+          format: uuid
+        address_line1:
+          type: string
+          maxLength: 200
+          minLength: 5
+        address_line2:
+          type: string
+          maxLength: 200
+        address_instructions:
+          type: string
+          maxLength: 300
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        contact_phone:
+          type: string
+          maxLength: 24
+        scheduled_date:
+          type: string
+          format: date
+        time_window:
+          $ref: '#/components/schemas/TimeWindowEnum'
+        patient_notes:
+          type: string
+          maxLength: 1000
+      required:
+      - address_line1
+      - area_id
+      - contact_phone
+      - recipient_id
+      - scheduled_date
+      - service
+      - time_window
+    AppointmentCreateRequest:
+      type: object
+      properties:
+        service:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        recipient_id:
+          type: string
+          format: uuid
+        area_id:
+          type: string
+          format: uuid
+        address_line1:
+          type: string
+          minLength: 5
+          maxLength: 200
+        address_line2:
+          type: string
+          maxLength: 200
+        address_instructions:
+          type: string
+          maxLength: 300
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        contact_phone:
+          type: string
+          minLength: 1
+          maxLength: 24
+        scheduled_date:
+          type: string
+          format: date
+        time_window:
+          $ref: '#/components/schemas/TimeWindowEnum'
+        patient_notes:
+          type: string
+          maxLength: 1000
+        consent_to_care:
+          type: boolean
+          writeOnly: true
+        consent_to_share:
+          type: boolean
+          writeOnly: true
+      required:
+      - address_line1
+      - area_id
+      - consent_to_care
+      - consent_to_share
+      - contact_phone
+      - recipient_id
+      - scheduled_date
+      - service
+      - time_window
+    AssignAppointment:
+      type: object
+      properties:
+        nurse_id:
+          type: string
+          format: uuid
+      required:
+      - nurse_id
+    AssignAppointmentRequest:
+      type: object
+      properties:
+        nurse_id:
+          type: string
+          format: uuid
+      required:
+      - nurse_id
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_email:
+          type: string
+          readOnly: true
+        actor_role:
+          type: string
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        request_id:
+          type: string
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        user_agent:
+          type: string
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_email
+      - actor_role
+      - created_at
+      - id
+      - ip_address
+      - metadata
+      - request_id
+      - target_id
+      - target_type
+      - user_agent
+    AvailabilityQuery:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+    AvailabilitySlot:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    AvailabilitySlotRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    AvailabilityUpdate:
+      type: object
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilitySlot'
+      required:
+      - slots
+    AvailabilityUpdateRequest:
+      type: object
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilitySlotRequest'
+      required:
+      - slots
+    CancelAppointment:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    CancelAppointmentRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    CancelByBusiness:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 5
+      required:
+      - reason
+    CancelByBusinessRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 300
+      required:
+      - reason
+    CareRecipient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        relationship_label:
+          type: string
+          readOnly: true
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        is_self:
+          type: boolean
+          readOnly: true
+        authorisation_note:
+          type: string
+          maxLength: 300
+        authorisation_confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - authorisation_confirmed_at
+      - created_at
+      - full_name
+      - id
+      - is_self
+      - relationship
+      - relationship_label
+    CareRecipientRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        authorisation_note:
+          type: string
+          maxLength: 300
+        consent_to_care:
+          type: boolean
+          writeOnly: true
+      required:
+      - full_name
+      - relationship
+    CategoryC37Enum:
+      enum:
+      - nursing
+      - maternal
+      - elderly
+      - wound
+      - chronic
+      - wellness
+      type: string
+      description: |-
+        * `nursing` - Home nursing
+        * `maternal` - Maternal and newborn
+        * `elderly` - Elderly support
+        * `wound` - Wound care
+        * `chronic` - Chronic condition support
+        * `wellness` - Health checks
+    ChannelEnum:
+      enum:
+      - email
+      - sms
+      type: string
+      description: |-
+        * `email` - Email
+        * `sms` - SMS
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        raised_by_name:
+          type: string
+          maxLength: 120
+        raised_by_email:
+          type: string
+          format: email
+          maxLength: 254
+        raised_by_phone:
+          type: string
+          maxLength: 20
+        appointment:
+          type: string
+          format: uuid
+          nullable: true
+        appointment_reference:
+          type: string
+          nullable: true
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/ComplaintCategoryEnum'
+        category_label:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          maxLength: 160
+        details:
+          type: string
+          maxLength: 4000
+        status:
+          $ref: '#/components/schemas/StatusF36Enum'
+        status_label:
+          type: string
+          readOnly: true
+        resolution_note:
+          type: string
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - appointment_reference
+      - category
+      - category_label
+      - created_at
+      - details
+      - id
+      - raised_by_name
+      - reference
+      - resolution_note
+      - resolved_at
+      - status_label
+      - subject
+      - updated_at
+    ComplaintCategoryEnum:
+      enum:
+      - clinical
+      - scheduling
+      - billing
+      - conduct
+      - other
+      type: string
+      description: |-
+        * `clinical` - Clinical care
+        * `scheduling` - Scheduling or lateness
+        * `billing` - Billing or payment
+        * `conduct` - Staff conduct
+        * `other` - Other
+    ComplaintRequest:
+      type: object
+      properties:
+        raised_by_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        raised_by_email:
+          type: string
+          format: email
+          maxLength: 254
+        raised_by_phone:
+          type: string
+          maxLength: 20
+        appointment:
+          type: string
+          format: uuid
+          nullable: true
+        category:
+          $ref: '#/components/schemas/ComplaintCategoryEnum'
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 160
+        details:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        status:
+          $ref: '#/components/schemas/StatusF36Enum'
+      required:
+      - category
+      - details
+      - raised_by_name
+      - subject
+    ComplaintStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusF36Enum'
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - status
+    ComplaintStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusF36Enum'
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - status
+    CredentialReview:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+    CredentialReviewRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        is_active:
+          type: boolean
+        mfa_enabled:
+          type: boolean
+        date_joined:
+          type: string
+          format: date-time
+        appointment_count:
+          type: integer
+        completed_count:
+          type: integer
+        recipient_count:
+          type: integer
+        last_appointment_on:
+          type: string
+          format: date
+          nullable: true
+        total_spent_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - appointment_count
+      - completed_count
+      - date_joined
+      - email
+      - full_name
+      - id
+      - is_active
+      - last_appointment_on
+      - mfa_enabled
+      - phone
+      - recipient_count
+      - total_spent_kes
+    DataSubjectRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        request_type:
+          allOf:
+          - $ref: '#/components/schemas/RequestTypeEnum'
+          readOnly: true
+        request_type_label:
+          type: string
+          readOnly: true
+        details:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        received_at:
+          type: string
+          format: date-time
+          readOnly: true
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        outcome_note:
+          type: string
+          readOnly: true
+      required:
+      - completed_at
+      - details
+      - due_at
+      - id
+      - is_overdue
+      - outcome_note
+      - received_at
+      - reference
+      - request_type
+      - request_type_label
+      - status
+      - status_label
+      - user_email
+      - user_name
+    DataSubjectStatusEnum:
+      enum:
+      - received
+      - in_progress
+      - completed
+      - refused
+      type: string
+      description: |-
+        * `received` - Received
+        * `in_progress` - In progress
+        * `completed` - Completed
+        * `refused` - Refused
+    EmailVerifyRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - token
+    GatewayTransaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        provider_payment_id:
+          type: string
+          readOnly: true
+        appointment_reference:
+          type: string
+          readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          readOnly: true
+        owner_name:
+          type: string
+          readOnly: true
+        payer_email:
+          type: string
+          format: email
+          readOnly: true
+        payer_phone:
+          type: string
+          readOnly: true
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GatewayTransactionStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        receipt:
+          type: string
+          readOnly: true
+        channel:
+          type: string
+          readOnly: true
+        gateway_response:
+          type: string
+          readOnly: true
+        failure_reason:
+          type: string
+          readOnly: true
+        authorization_url:
+          type: string
+          format: uri
+          readOnly: true
+        refunded_amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        outstanding_kes:
+          type: string
+          readOnly: true
+        is_paid:
+          type: boolean
+          readOnly: true
+        refund_count:
+          type: integer
+          readOnly: true
+        initiated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_checked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_kes
+      - appointment_reference
+      - authorization_url
+      - channel
+      - currency
+      - failure_reason
+      - gateway_response
+      - id
+      - initiated_at
+      - is_paid
+      - last_checked_at
+      - outstanding_kes
+      - owner_name
+      - paid_at
+      - payer_email
+      - payer_phone
+      - provider
+      - provider_payment_id
+      - receipt
+      - recipient_name
+      - reference
+      - refund_count
+      - refunded_amount_kes
+      - service_name
+      - status
+      - status_label
+      - updated_at
+    GatewayTransactionStatusEnum:
+      enum:
+      - initialized
+      - pending
+      - succeeded
+      - failed
+      - abandoned
+      - partially_refunded
+      - refunded
+      type: string
+      description: |-
+        * `initialized` - Initialised
+        * `pending` - Awaiting payment
+        * `succeeded` - Paid
+        * `failed` - Failed
+        * `abandoned` - Abandoned
+        * `partially_refunded` - Partially refunded
+        * `refunded` - Refunded
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: string
+        cache:
+          type: string
+      required:
+      - cache
+      - database
+      - status
+    InitializePayment:
+      type: object
+      properties:
+        appointment_reference:
+          type: string
+          maxLength: 24
+      required:
+      - appointment_reference
+    InitializePaymentRequest:
+      type: object
+      properties:
+        appointment_reference:
+          type: string
+          minLength: 1
+          maxLength: 24
+      required:
+      - appointment_reference
+    KeyEnum:
+      enum:
+      - booking_received
+      - booking_confirmed
+      - booking_rescheduled
+      - booking_cancelled
+      - visit_reminder
+      - nurse_assigned
+      type: string
+      description: |-
+        * `booking_received` - Visit request received
+        * `booking_confirmed` - Visit confirmed
+        * `booking_rescheduled` - Visit moved
+        * `booking_cancelled` - Visit cancelled
+        * `visit_reminder` - Visit reminder
+        * `nurse_assigned` - Nurse assignment notice
+    Kind075Enum:
+      enum:
+      - booking_received
+      - booking_confirmed
+      - booking_rescheduled
+      - booking_cancelled
+      - visit_reminder
+      - nurse_assigned
+      type: string
+      description: |-
+        * `booking_received` - Visit request received
+        * `booking_confirmed` - Visit confirmed
+        * `booking_rescheduled` - Visit moved
+        * `booking_cancelled` - Visit cancelled
+        * `visit_reminder` - Visit reminder
+        * `nurse_assigned` - Nurse assignment notice
+    Kind228Enum:
+      enum:
+      - treatment
+      - data_sharing
+      type: string
+      description: |-
+        * `treatment` - Consent to care
+        * `data_sharing` - Consent to share records
+    Kind254Enum:
+      enum:
+      - temperature
+      - pulse
+      - respiration
+      - oxygen_saturation
+      - systolic_bp
+      - diastolic_bp
+      - blood_glucose
+      - weight
+      - note
+      type: string
+      description: |-
+        * `temperature` - Temperature
+        * `pulse` - Pulse
+        * `respiration` - Respiratory rate
+        * `oxygen_saturation` - Oxygen saturation
+        * `systolic_bp` - Systolic blood pressure
+        * `diastolic_bp` - Diastolic blood pressure
+        * `blood_glucose` - Blood glucose
+        * `weight` - Weight
+        * `note` - Clinical note
+    Kind26cEnum:
+      enum:
+      - nursing_license
+      - national_id
+      - police_clearance
+      - professional_indemnity
+      - other
+      type: string
+      description: |-
+        * `nursing_license` - Nursing council licence
+        * `national_id` - National identity document
+        * `police_clearance` - Police clearance
+        * `professional_indemnity` - Professional indemnity
+        * `other` - Other credential
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    MFAActivate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+      required:
+      - code
+    MFAActivateRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          writeOnly: true
+          minLength: 1
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+      - code
+      - mfa_token
+    MFADisable:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+      required:
+      - code
+    MFADisableRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - code
+      - password
+    MFARecoveryRotate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+      required:
+      - code
+    MFARecoveryRotateRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - code
+      - password
+    MFAVerify:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+      required:
+      - code
+    MFAVerifyRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          writeOnly: true
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - code
+      - mfa_token
+    MessageTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        kind_label:
+          type: string
+          readOnly: true
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        channel_label:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          description: Email only. Ignored for SMS.
+          maxLength: 200
+        body:
+          type: string
+          description: Plain text with {{ placeholders }} from the approved list.
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - channel
+      - channel_label
+      - id
+      - key
+      - kind_label
+      - updated_at
+    Method5f7Enum:
+      enum:
+      - verbal
+      - written
+      type: string
+      description: |-
+        * `verbal` - Verbal
+        * `written` - Written
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/NotificationKindEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        link:
+          type: string
+          readOnly: true
+        is_read:
+          type: boolean
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - is_read
+      - kind
+      - kind_label
+      - link
+      - read_at
+      - title
+    NotificationKindEnum:
+      enum:
+      - appointment_requested
+      - appointment_confirmed
+      - appointment_cancelled
+      - appointment_rescheduled
+      - nurse_assigned
+      - payment_update
+      - complaint_update
+      - credential_update
+      - account_update
+      type: string
+      description: |-
+        * `appointment_requested` - Visit requested
+        * `appointment_confirmed` - Visit confirmed
+        * `appointment_cancelled` - Visit cancelled
+        * `appointment_rescheduled` - Visit moved
+        * `nurse_assigned` - Nurse assigned
+        * `payment_update` - Payment update
+        * `complaint_update` - Complaint update
+        * `credential_update` - Credential update
+        * `account_update` - Account update
+    NotificationPreference:
+      type: object
+      properties:
+        email_enabled:
+          type: boolean
+        sms_enabled:
+          type: boolean
+        visit_reminders:
+          type: boolean
+        appointment_updates:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    NotificationPreferenceRequest:
+      type: object
+      properties:
+        email_enabled:
+          type: boolean
+        sms_enabled:
+          type: boolean
+        visit_reminders:
+          type: boolean
+        appointment_updates:
+          type: boolean
+    NurseAvailabilityAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+        start_time:
+          type: string
+          readOnly: true
+        end_time:
+          type: string
+          readOnly: true
+      required:
+      - end_time
+      - id
+      - start_time
+      - weekday
+    NurseCredential:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind26cEnum'
+        kind_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        reference_number:
+          type: string
+          maxLength: 80
+        issuer:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status898Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+        is_current:
+          type: boolean
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_current
+      - kind
+      - kind_label
+      - reference_number
+      - review_note
+      - status
+      - status_label
+      - title
+      - updated_at
+      - verified_at
+    NurseCredentialAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        profile_id:
+          type: string
+          format: uuid
+          readOnly: true
+        nurse_name:
+          type: string
+          readOnly: true
+        nurse_email:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/Kind26cEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        reference_number:
+          type: string
+          readOnly: true
+        issuer:
+          type: string
+          readOnly: true
+        issued_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status898Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+        is_current:
+          type: boolean
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_on
+      - id
+      - is_current
+      - issued_on
+      - issuer
+      - kind
+      - kind_label
+      - nurse_email
+      - nurse_name
+      - profile_id
+      - reference_number
+      - review_note
+      - status
+      - status_label
+      - title
+      - verified_at
+    NurseCredentialRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind26cEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        reference_number:
+          type: string
+          minLength: 1
+          maxLength: 80
+        issuer:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - kind
+      - reference_number
+      - title
+    NurseDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        original_name:
+          type: string
+          readOnly: true
+        content_type:
+          type: string
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        sha256:
+          type: string
+          readOnly: true
+        credential_title:
+          type: string
+          nullable: true
+          readOnly: true
+        download_path:
+          type: string
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_type
+      - credential_title
+      - download_path
+      - id
+      - original_name
+      - sha256
+      - size_bytes
+      - uploaded_at
+    NurseProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        registration_number:
+          type: string
+          maxLength: 64
+        license_expiry:
+          type: string
+          format: date
+          nullable: true
+        qualifications:
+          type: string
+          maxLength: 2000
+        specialities:
+          type: string
+          description: 'Comma-separated, for example: wound care, maternal health.'
+          maxLength: 240
+        service_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        bio:
+          type: string
+          maxLength: 1000
+        is_accepting_visits:
+          type: boolean
+        verified:
+          type: boolean
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        verification_note:
+          type: string
+          readOnly: true
+        is_assignable:
+          type: boolean
+          readOnly: true
+        assignability_reason:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assignability_reason
+      - created_at
+      - email
+      - full_name
+      - id
+      - is_assignable
+      - service_ids
+      - updated_at
+      - verification_note
+      - verified
+      - verified_at
+    NurseProfileAdminDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        account_active:
+          type: boolean
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        registration_number:
+          type: string
+          maxLength: 64
+        license_expiry:
+          type: string
+          format: date
+          nullable: true
+        specialities:
+          type: string
+          description: 'Comma-separated, for example: wound care, maternal health.'
+          maxLength: 240
+        is_accepting_visits:
+          type: boolean
+        verified:
+          type: boolean
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        verification_note:
+          type: string
+          maxLength: 500
+        is_assignable:
+          type: boolean
+          readOnly: true
+        assignability_reason:
+          type: string
+          readOnly: true
+        current_license:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        pending_credentials:
+          type: integer
+          readOnly: true
+        qualifications:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        years_experience:
+          type: integer
+          readOnly: true
+          nullable: true
+        credentials:
+          type: array
+          items:
+            $ref: '#/components/schemas/NurseCredentialAdmin'
+          readOnly: true
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationsDocument'
+          readOnly: true
+        availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/NurseAvailabilityAdmin'
+          readOnly: true
+        time_off:
+          type: array
+          items:
+            $ref: '#/components/schemas/NurseTimeOffAdmin'
+          readOnly: true
+      required:
+      - account_active
+      - assignability_reason
+      - availability
+      - bio
+      - credentials
+      - current_license
+      - documents
+      - email
+      - full_name
+      - id
+      - is_assignable
+      - mfa_enabled
+      - pending_credentials
+      - phone
+      - qualifications
+      - time_off
+      - user_id
+      - verified
+      - years_experience
+    NurseScheduleResponse:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+        profile:
+          $ref: '#/components/schemas/NurseProfile'
+        availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilitySlot'
+        time_off:
+          type: array
+          items:
+            $ref: '#/components/schemas/NurseTimeOff'
+        visits:
+          type: array
+          items:
+            $ref: '#/components/schemas/NurseScheduleVisit'
+      required:
+      - availability
+      - date_from
+      - date_to
+      - profile
+      - time_off
+      - visits
+    NurseScheduleVisit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusAe3Enum'
+        status_label:
+          type: string
+          readOnly: true
+        appointment_status:
+          type: string
+          readOnly: true
+        scheduled_date:
+          type: string
+          format: date
+          readOnly: true
+        time_window:
+          type: string
+          readOnly: true
+        time_window_label:
+          type: string
+          readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          readOnly: true
+        area_name:
+          type: string
+          readOnly: true
+        address_line1:
+          type: string
+          readOnly: true
+      required:
+      - address_line1
+      - appointment_status
+      - area_name
+      - id
+      - recipient_name
+      - reference
+      - scheduled_date
+      - service_name
+      - status_label
+      - time_window
+      - time_window_label
+    NurseTimeOff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - end_date
+      - id
+      - start_date
+    NurseTimeOffAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        reason:
+          type: string
+      required:
+      - end_date
+      - id
+      - reason
+      - start_date
+    NurseTimeOffRequest:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - end_date
+      - start_date
+    NurseVerification:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+    NurseVerificationRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+    Observation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind254Enum'
+        kind_label:
+          type: string
+          readOnly: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        unit:
+          type: string
+          maxLength: 12
+        notes:
+          type: string
+          maxLength: 1000
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - kind
+      - kind_label
+      - recorded_at
+    ObservationBatch:
+      type: object
+      properties:
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObservationInput'
+      required:
+      - observations
+    ObservationBatchRequest:
+      type: object
+      properties:
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObservationInputRequest'
+      required:
+      - observations
+    ObservationInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind254Enum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        notes:
+          type: string
+          maxLength: 1000
+      required:
+      - kind
+    ObservationInputRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind254Enum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        notes:
+          type: string
+          maxLength: 1000
+      required:
+      - kind
+    OperationsAppointment:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 24
+        status:
+          $ref: '#/components/schemas/StatusA99Enum'
+        status_label:
+          type: string
+          readOnly: true
+        service_name:
+          type: string
+          maxLength: 120
+        recipient_name:
+          type: string
+          readOnly: true
+        owner_name:
+          type: string
+          readOnly: true
+        owner_email:
+          type: string
+          readOnly: true
+        area_name:
+          type: string
+          maxLength: 80
+        address_line1:
+          type: string
+          maxLength: 200
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        navigation_url:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          maxLength: 20
+        scheduled_date:
+          type: string
+          format: date
+        time_window:
+          $ref: '#/components/schemas/TimeWindowEnum'
+        time_window_label:
+          type: string
+          readOnly: true
+        total_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        patient_notes:
+          type: string
+          maxLength: 1000
+        assigned_nurse_id:
+          type: string
+          nullable: true
+          readOnly: true
+        assigned_nurse_name:
+          type: string
+          nullable: true
+          readOnly: true
+        visit_status:
+          type: string
+          nullable: true
+          readOnly: true
+        visit_status_label:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_line1
+      - area_name
+      - assigned_nurse_id
+      - assigned_nurse_name
+      - contact_phone
+      - created_at
+      - navigation_url
+      - owner_email
+      - owner_name
+      - recipient_name
+      - reference
+      - scheduled_date
+      - service_name
+      - status_label
+      - time_window
+      - time_window_label
+      - total_kes
+      - visit_status
+      - visit_status_label
+    OperationsDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        original_name:
+          type: string
+          maxLength: 200
+        content_type:
+          type: string
+          maxLength: 40
+        size_bytes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        sha256:
+          type: string
+          maxLength: 64
+        credential_title:
+          type: string
+          readOnly: true
+        download_path:
+          type: string
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_type
+      - credential_title
+      - download_path
+      - id
+      - original_name
+      - sha256
+      - size_bytes
+      - uploaded_at
+    OperationsNurse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        account_active:
+          type: boolean
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        registration_number:
+          type: string
+          maxLength: 64
+        license_expiry:
+          type: string
+          format: date
+          nullable: true
+        specialities:
+          type: string
+          description: 'Comma-separated, for example: wound care, maternal health.'
+          maxLength: 240
+        is_accepting_visits:
+          type: boolean
+        verified:
+          type: boolean
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        verification_note:
+          type: string
+          maxLength: 500
+        is_assignable:
+          type: boolean
+          readOnly: true
+        assignability_reason:
+          type: string
+          readOnly: true
+        current_license:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        pending_credentials:
+          type: integer
+          readOnly: true
+      required:
+      - account_active
+      - assignability_reason
+      - current_license
+      - email
+      - full_name
+      - id
+      - is_assignable
+      - mfa_enabled
+      - pending_credentials
+      - phone
+      - user_id
+      - verified
+    OutboundMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ChannelEnum'
+          readOnly: true
+        channel_label:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/Kind075Enum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        to_address:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OutboundMessageStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        provider_reference:
+          type: string
+          readOnly: true
+        user_name:
+          type: string
+          nullable: true
+          readOnly: true
+        appointment_reference:
+          type: string
+          nullable: true
+          readOnly: true
+        is_retryable:
+          type: boolean
+          readOnly: true
+        next_attempt_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        queued_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - appointment_reference
+      - attempts
+      - body
+      - channel
+      - channel_label
+      - id
+      - is_retryable
+      - kind
+      - kind_label
+      - last_error
+      - next_attempt_at
+      - provider
+      - provider_reference
+      - queued_at
+      - sent_at
+      - status
+      - status_label
+      - subject
+      - to_address
+      - user_name
+    OutboundMessageStatusEnum:
+      enum:
+      - queued
+      - sent
+      - failed
+      - skipped
+      - suppressed
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `sent` - Sent
+        * `failed` - Failed
+        * `skipped` - Skipped
+        * `suppressed` - Not sent by preference
+    PaginatedAuditEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+    PasswordChangeRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - current_password
+      - new_password
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - new_password
+      - token
+    PasswordResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+    PatchedAdminServiceAreaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        sub_county:
+          type: string
+          maxLength: 80
+        delivery_fee_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Coverage radius around the centre. Zero means address-only
+            checks.
+        is_active:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 200
+    PatchedAdminServiceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryC37Enum'
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 220
+        description:
+          type: string
+          minLength: 1
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        price_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        preparation:
+          type: string
+          description: What the patient should prepare.
+        clinical_scope:
+          type: string
+          description: Scope notes visible to administrators and nurses.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedCareRecipientRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        authorisation_note:
+          type: string
+          maxLength: 300
+        consent_to_care:
+          type: boolean
+          writeOnly: true
+    PatchedMessageTemplateRequest:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        subject:
+          type: string
+          description: Email only. Ignored for SMS.
+          maxLength: 200
+        body:
+          type: string
+          minLength: 1
+          description: Plain text with {{ placeholders }} from the approved list.
+        is_active:
+          type: boolean
+    PatchedNotificationPreferenceRequest:
+      type: object
+      properties:
+        email_enabled:
+          type: boolean
+        sms_enabled:
+          type: boolean
+        visit_reminders:
+          type: boolean
+        appointment_updates:
+          type: boolean
+    PatchedNurseCredentialRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind26cEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        reference_number:
+          type: string
+          minLength: 1
+          maxLength: 80
+        issuer:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+    PatchedNurseProfileRequest:
+      type: object
+      properties:
+        registration_number:
+          type: string
+          maxLength: 64
+        license_expiry:
+          type: string
+          format: date
+          nullable: true
+        qualifications:
+          type: string
+          maxLength: 2000
+        specialities:
+          type: string
+          description: 'Comma-separated, for example: wound care, maternal health.'
+          maxLength: 240
+        years_experience:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        bio:
+          type: string
+          maxLength: 1000
+        is_accepting_visits:
+          type: boolean
+    PatchedPatientProfileRequest:
+      type: object
+      properties:
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        preferred_language:
+          type: string
+          minLength: 1
+          maxLength: 40
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 20
+    PatchedVisitUpdateRequest:
+      type: object
+      properties:
+        summary:
+          type: string
+          maxLength: 4000
+        patient_present:
+          type: boolean
+          nullable: true
+    PatientProfile:
+      type: object
+      properties:
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        preferred_language:
+          type: string
+          maxLength: 40
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 20
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        appointment:
+          type: string
+          format: uuid
+          readOnly: true
+        appointment_reference:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        method_label:
+          type: string
+          readOnly: true
+        receipt_number:
+          type: string
+          maxLength: 64
+        received_on:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        refunded_amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        refund_reason:
+          type: string
+          readOnly: true
+        refunded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        recorded_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_kes
+      - appointment
+      - appointment_reference
+      - created_at
+      - id
+      - method
+      - method_label
+      - received_on
+      - recipient_name
+      - recorded_by_name
+      - reference
+      - refund_reason
+      - refunded_amount_kes
+      - refunded_at
+      - service_name
+      - status
+      - status_label
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - bank_transfer
+      - mpesa_manual
+      - pesacore
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `bank_transfer` - Bank transfer
+        * `mpesa_manual` - M-Pesa (recorded by hand)
+        * `pesacore` - M-Pesa (PesaCore)
+    PaymentRequest:
+      type: object
+      properties:
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        receipt_number:
+          type: string
+          maxLength: 64
+        received_on:
+          type: string
+          format: date
+      required:
+      - amount_kes
+      - method
+      - received_on
+    PaymentStatusEnum:
+      enum:
+      - recorded
+      - partially_refunded
+      - refunded
+      type: string
+      description: |-
+        * `recorded` - Recorded
+        * `partially_refunded` - Partially refunded
+        * `refunded` - Refunded
+    Refund:
+      type: object
+      properties:
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 5
+      required:
+      - amount_kes
+      - reason
+    RefundRequest:
+      type: object
+      properties:
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 300
+      required:
+      - amount_kes
+      - reason
+    RefundTransaction:
+      type: object
+      properties:
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 5
+      required:
+      - amount_kes
+      - reason
+    RefundTransactionRequest:
+      type: object
+      properties:
+        amount_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 300
+      required:
+      - amount_kes
+      - reason
+    Register:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        full_name:
+          type: string
+          maxLength: 120
+          minLength: 2
+        phone:
+          type: string
+          maxLength: 24
+      required:
+      - email
+      - full_name
+      - phone
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        full_name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 24
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        accepted_terms:
+          type: boolean
+          writeOnly: true
+      required:
+      - accepted_terms
+      - email
+      - full_name
+      - password
+      - phone
+    RelationshipEnum:
+      enum:
+      - self
+      - spouse
+      - parent
+      - child
+      - sibling
+      - guardian
+      - other
+      type: string
+      description: |-
+        * `self` - Myself
+        * `spouse` - Spouse or partner
+        * `parent` - Parent
+        * `child` - Child
+        * `sibling` - Sibling
+        * `guardian` - Legal guardian
+        * `other` - Other authorised person
+    Reports:
+      type: object
+      description: Documentation shape for the operations summary. Values are built
+        in the view.
+      properties:
+        appointments:
+          type: object
+          additionalProperties: {}
+        nurses:
+          type: object
+          additionalProperties: {}
+        complaints:
+          type: object
+          additionalProperties: {}
+        money:
+          type: object
+          additionalProperties: {}
+        areas:
+          type: array
+          items: {}
+        nurse_load:
+          type: array
+          items: {}
+        generated_at:
+          type: string
+          format: date-time
+      required:
+      - appointments
+      - areas
+      - complaints
+      - generated_at
+      - money
+      - nurse_load
+      - nurses
+    RequestTypeEnum:
+      enum:
+      - export
+      - correction
+      - erasure
+      type: string
+      description: |-
+        * `export` - Copy of my data
+        * `correction` - Correct my data
+        * `erasure` - Delete my data
+    RescheduleAppointment:
+      type: object
+      properties:
+        scheduled_date:
+          type: string
+          format: date
+        time_window:
+          $ref: '#/components/schemas/TimeWindowEnum'
+      required:
+      - scheduled_date
+      - time_window
+    RescheduleAppointmentRequest:
+      type: object
+      properties:
+        scheduled_date:
+          type: string
+          format: date
+        time_window:
+          $ref: '#/components/schemas/TimeWindowEnum'
+      required:
+      - scheduled_date
+      - time_window
+    RoleEnum:
+      enum:
+      - patient
+      - nurse
+      - admin
+      type: string
+      description: |-
+        * `patient` - Patient
+        * `nurse` - Nurse
+        * `admin` - Administrator
+    Service:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryC37Enum'
+          readOnly: true
+        category_label:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        duration_minutes:
+          type: integer
+          readOnly: true
+        price_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        preparation:
+          type: string
+          readOnly: true
+          description: What the patient should prepare.
+      required:
+      - category
+      - category_label
+      - description
+      - duration_minutes
+      - id
+      - name
+      - preparation
+      - price_kes
+      - slug
+      - summary
+    ServiceArea:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        sub_county:
+          type: string
+          readOnly: true
+        delivery_fee_kes:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
+          nullable: true
+          description: Optional centre of the covered area, in decimal degrees.
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Coverage radius around the centre. Zero means address-only
+            checks.
+        has_coverage_zone:
+          type: boolean
+          readOnly: true
+      required:
+      - delivery_fee_kes
+      - has_coverage_zone
+      - id
+      - latitude
+      - longitude
+      - name
+      - radius_km
+      - sub_county
+    Status898Enum:
+      enum:
+      - pending
+      - verified
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending review
+        * `verified` - Verified
+        * `rejected` - Rejected
+    StatusA99Enum:
+      enum:
+      - requested
+      - confirmed
+      - cancelled_by_patient
+      - cancelled_by_business
+      - completed
+      - missed
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `confirmed` - Confirmed
+        * `cancelled_by_patient` - Cancelled by patient
+        * `cancelled_by_business` - Cancelled by Nurture Homecare
+        * `completed` - Completed
+        * `missed` - Visit not completed
+    StatusAe3Enum:
+      enum:
+      - scheduled
+      - en_route
+      - in_progress
+      - completed
+      - missed
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `en_route` - Nurse on the way
+        * `in_progress` - Visit in progress
+        * `completed` - Visit completed
+        * `missed` - Visit not completed
+    StatusF36Enum:
+      enum:
+      - new
+      - in_review
+      - resolved
+      - dismissed
+      type: string
+      description: |-
+        * `new` - New
+        * `in_review` - In review
+        * `resolved` - Resolved
+        * `dismissed` - Dismissed
+    TimeWindowEnum:
+      enum:
+      - morning
+      - afternoon
+      - evening
+      type: string
+      description: |-
+        * `morning` - Morning
+        * `afternoon` - Afternoon
+        * `evening` - Evening
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        mfa_required:
+          type: boolean
+          readOnly: true
+        email_verified:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - email_verified
+      - full_name
+      - id
+      - mfa_enabled
+      - mfa_required
+      - phone
+      - role
+    UserSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_agent:
+          type: string
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_used_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        current:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - current
+      - expires_at
+      - id
+      - ip_address
+      - last_used_at
+      - user_agent
+    VisitConsent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind228Enum'
+        kind_label:
+          type: string
+          readOnly: true
+        granted:
+          type: boolean
+        method:
+          $ref: '#/components/schemas/Method5f7Enum'
+        method_label:
+          type: string
+          readOnly: true
+        granted_by_name:
+          type: string
+          maxLength: 120
+        relationship:
+          type: string
+          maxLength: 60
+        note:
+          type: string
+          maxLength: 500
+        captured_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - captured_at
+      - granted_by_name
+      - id
+      - kind
+      - kind_label
+      - method
+      - method_label
+    VisitConsentInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind228Enum'
+        granted:
+          type: boolean
+        method:
+          $ref: '#/components/schemas/Method5f7Enum'
+        granted_by_name:
+          type: string
+          maxLength: 120
+          minLength: 2
+        relationship:
+          type: string
+          maxLength: 60
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - granted
+      - granted_by_name
+      - kind
+      - method
+    VisitConsentInputRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind228Enum'
+        granted:
+          type: boolean
+        method:
+          $ref: '#/components/schemas/Method5f7Enum'
+        granted_by_name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        relationship:
+          type: string
+          maxLength: 60
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - granted
+      - granted_by_name
+      - kind
+      - method
+    VisitDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusAe3Enum'
+        status_label:
+          type: string
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        patient_present:
+          type: boolean
+          nullable: true
+        summary:
+          type: string
+          maxLength: 4000
+        missed_reason:
+          type: string
+          maxLength: 300
+        appointment:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        patient:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observation'
+          readOnly: true
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitConsent'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - appointment
+      - consents
+      - created_at
+      - id
+      - observations
+      - patient
+      - status_label
+      - updated_at
+    VisitStatusUpdate:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/VisitStatusUpdateStatusEnum'
+        summary:
+          type: string
+          maxLength: 4000
+        patient_present:
+          type: boolean
+          nullable: true
+        missed_reason:
+          type: string
+          maxLength: 300
+      required:
+      - status
+    VisitStatusUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/VisitStatusUpdateStatusEnum'
+        summary:
+          type: string
+          maxLength: 4000
+        patient_present:
+          type: boolean
+          nullable: true
+        missed_reason:
+          type: string
+          maxLength: 300
+      required:
+      - status
+    VisitStatusUpdateStatusEnum:
+      enum:
+      - en_route
+      - in_progress
+      - completed
+      - missed
+      type: string
+      description: |-
+        * `en_route` - en_route
+        * `in_progress` - in_progress
+        * `completed` - completed
+        * `missed` - missed
+    VisitUpdate:
+      type: object
+      properties:
+        summary:
+          type: string
+          maxLength: 4000
+        patient_present:
+          type: boolean
+          nullable: true
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

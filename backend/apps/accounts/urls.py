@@ -1,0 +1,51 @@
+from django.urls import path
+
+from .views import (
+    EmailVerificationResendView,
+    EmailVerifyView,
+    LoginView,
+    LogoutAllView,
+    LogoutView,
+    MFAActivateView,
+    MFADisableView,
+    MFARecoveryCodeRotateView,
+    MFASetupView,
+    MFAVerifyView,
+    MeView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    RefreshView,
+    RegisterView,
+    SessionListView,
+    SessionRevokeView,
+)
+
+urlpatterns = [
+    path("register", RegisterView.as_view(), name="auth-register"),
+    path("login", LoginView.as_view(), name="auth-login"),
+    path("mfa/verify", MFAVerifyView.as_view(), name="auth-mfa-verify"),
+    path("mfa/setup", MFASetupView.as_view(), name="auth-mfa-setup"),
+    path("mfa/activate", MFAActivateView.as_view(), name="auth-mfa-activate"),
+    path("mfa/disable", MFADisableView.as_view(), name="auth-mfa-disable"),
+    path(
+        "mfa/recovery-codes",
+        MFARecoveryCodeRotateView.as_view(),
+        name="auth-mfa-recovery-codes",
+    ),
+    path("email/verify", EmailVerifyView.as_view(), name="auth-email-verify"),
+    path(
+        "email/resend",
+        EmailVerificationResendView.as_view(),
+        name="auth-email-resend",
+    ),
+    path("refresh", RefreshView.as_view(), name="auth-refresh"),
+    path("logout", LogoutView.as_view(), name="auth-logout"),
+    path("logout-all", LogoutAllView.as_view(), name="auth-logout-all"),
+    path("me", MeView.as_view(), name="auth-me"),
+    path("password/change", PasswordChangeView.as_view(), name="auth-password-change"),
+    path("password/reset/request", PasswordResetRequestView.as_view(), name="auth-password-reset-request"),
+    path("password/reset/confirm", PasswordResetConfirmView.as_view(), name="auth-password-reset-confirm"),
+    path("sessions", SessionListView.as_view(), name="auth-sessions"),
+    path("sessions/<uuid:session_id>/revoke", SessionRevokeView.as_view(), name="auth-session-revoke"),
+]

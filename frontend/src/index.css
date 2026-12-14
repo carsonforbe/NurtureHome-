@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bone font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-sage-300 text-forest-950;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-forest-500 ring-offset-2 ring-offset-bone;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .container-mn {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-forest-600;
+  }
+
+  .card {
+    @apply rounded-3xl bg-white ring-1 ring-forest-950/[0.07];
+  }
+
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-forest-950;
+  }
+
+  .field-input {
+    @apply w-full rounded-2xl border border-forest-900/15 bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/60 transition focus:border-forest-600 focus:outline-none focus:ring-4 focus:ring-forest-600/10 disabled:cursor-not-allowed disabled:bg-sage-50 disabled:text-muted;
+  }
+
+  .link-quiet {
+    @apply font-medium text-forest-700 underline decoration-forest-300 underline-offset-4 transition hover:text-forest-900 hover:decoration-forest-700;
+  }
+
+  .app-surface {
+    background-color: #f5f4ef;
+    background-image: radial-gradient(circle at 12% 0%, rgba(203, 217, 188, 0.35), transparent 42%);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
