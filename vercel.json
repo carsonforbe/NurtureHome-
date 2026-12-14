@@ -4,7 +4,7 @@
     "backend": {
       "root": "backend",
       "framework": "django",
-      "entrypoint": "config/wsgi.py"
+      "entrypoint": "config.wsgi:application"
     },
     "frontend": {
       "root": "frontend",
