@@ -3,7 +3,8 @@
   "services": {
     "backend": {
       "root": "backend",
-      "framework": "django"
+      "framework": "django",
+      "entrypoint": "config/wsgi.py"
     },
     "frontend": {
       "root": "frontend",
