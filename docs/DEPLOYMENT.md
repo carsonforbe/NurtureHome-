@@ -105,6 +105,55 @@ the message. The proof is the message in the inbox plus that id. A printed messa
 The command fails with a named variable when one is missing, for example `EMAIL_HOST is empty.`
 Use `--allow-console` only to look at the design on a development box.
 
+## Vercel services (preview only)
+
+`vercel.json` defines two services: `backend` (Django, root `backend/`) and `frontend` (Vite,
+root `frontend/`). Public traffic enters on one domain.
+
+| Path | Goes to |
+| --- | --- |
+| `/api/...` | `backend` |
+| `/admin/...` | `backend` |
+| `/static/...` | `backend` |
+| everything else | `frontend` |
+
+The single-page app calls the API with relative `/api/v1` paths, so it uses the same origin. No
+service binding is declared: the browser reaches the API through the public route, and the API
+does not call the frontend during a request. `FRONTEND_URL` only builds links in email, so it
+stays a public URL.
+
+Set these project environment variables in Vercel:
+
+| Variable | Value |
+| --- | --- |
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
+| `DJANGO_SECRET_KEY`, `JWT_SIGNING_KEY`, `MFA_ENCRYPTION_KEY` | fresh generated secrets |
+| `DATABASE_URL` | hosted PostgreSQL |
+| `REDIS_URL` | hosted Redis. The production settings stop without it |
+| `ALLOWED_HOSTS` | the Vercel domain and your custom domain |
+| `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | `https://<your-domain>` |
+| mail route and `PESACORE_*` | see the sections above |
+
+Run migrations from a machine that can reach the database:
+
+```bash
+cd backend
+vercel env pull .env.local
+DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py migrate
+```
+
+Limits to know before go-live:
+
+- Vercel Functions do not run the Celery worker or beat. Email and SMS then wait in the outbox,
+  and the reminder sweep does not run. Run the worker on a host, or move delivery to a queue
+  service.
+- Uploaded nurse documents are written to local `media/`. The function disk is temporary, so use
+  an object store before you rely on those files.
+- The Django admin needs its static files. Add WhiteNoise or an object store, or keep `/admin/`
+  closed.
+
+`vercel dev` runs both services locally. Use `DJANGO_SETTINGS_MODULE=config.settings.dev` there.
+
 ## Container deployment (staging)
 
 `docker-compose.yml` builds the Django API, Celery worker and Nginx-served frontend, with

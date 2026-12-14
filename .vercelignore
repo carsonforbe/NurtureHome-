@@ -1,0 +1,18 @@
+# Local-only files. Vercel uploads the repository, so keep build and test
+# output, local data and secrets out of the deployment.
+backend/.venv
+backend/.pgdata
+backend/media
+backend/logs
+backend/staticfiles
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.pytest_cache
+frontend/node_modules
+frontend/dist
+frontend/dev-dist
+screenshots
+.pytest_cache
+**/__pycache__
+*.pyc
